@@ -30,16 +30,20 @@ git push
 
 ## Mantener activo el proyecto de Supabase
 
-El workflow [`.github/workflows/supabase-keepalive.yml`](../.github/workflows/supabase-keepalive.yml) realiza una lectura mínima del catálogo `niveles_estudio` cada dos días. No escribe ni expone datos personales y usa la llave pública del proyecto, nunca `SUPABASE_SERVICE_ROLE_KEY`.
+El workflow [`.github/workflows/keepalive.yml`](../.github/workflows/keepalive.yml) realiza una lectura mínima del catálogo `preparatorias` cada dos días (`23 13 */2 * *`, en un minuto fuera de hora pico en UTC). No escribe ni expone datos personales y usa la llave pública del proyecto (`SUPABASE_PUBLISHABLE_KEY` o `SUPABASE_ANON_KEY`), nunca `SUPABASE_SERVICE_ROLE_KEY`.
 
-Después de subir este cambio a la rama predeterminada del repositorio, configura estos *Actions secrets* en GitHub: **Settings → Secrets and variables → Actions → New repository secret**.
+Después de subir este cambio a la rama predeterminada (`main`), configura estos *Actions secrets* en GitHub: **Settings → Secrets and variables → Actions → New repository secret**.
 
 | Secreto | Valor |
 | --- | --- |
 | `SUPABASE_URL` | La URL del proyecto, por ejemplo `https://tu-proyecto.supabase.co` |
-| `SUPABASE_PUBLISHABLE_KEY` | El mismo valor que `VITE_SUPABASE_PUBLISHABLE_KEY` de tu `.env.local` |
+| `SUPABASE_PUBLISHABLE_KEY` | El mismo valor que `VITE_SUPABASE_PUBLISHABLE_KEY` de tu `.env.local` (también se acepta `SUPABASE_ANON_KEY` como respaldo) |
 
-Para comprobarlo de inmediato, abre **Actions → Mantener activa la base de datos de Supabase → Run workflow**. La ejecución manual siempre hace la consulta, aunque no corresponda por calendario. Las ejecuciones programadas se disparan diariamente a las 17:13 UTC y el workflow hace la petición solamente en días alternos; esto evita las irregularidades de un cron `*/2` entre meses.
+Para comprobarlo de inmediato, abre **Actions → Supabase Keepalive → Run workflow**.
+
+Notas importantes:
+- Si faltan los secretos o Supabase responde con un código distinto de `HTTP 200`, el workflow falla explícitamente (`exit 1`) para que GitHub envíe la notificación por correo (verifica **Settings → Notifications → Actions → Email** → *Send notifications for failed workflows only*).
+- En repositorios públicos, GitHub desactiva automáticamente los workflows programados (`schedule`) tras **60 días sin actividad** en el repositorio sin enviar correo de error; para evitarlo, mantén actividad periódica o complementa con un monitor externo gratuito (por ejemplo `cron-job.org` o `Healthchecks.io`).
 
 ## Antes de hacer publico el repo
 
